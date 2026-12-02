@@ -24,7 +24,7 @@ Modelo da seção 6 do guia de execução: uma linha por caso e por execução.
 | CT13 | 18/11/2026 | Vinícius | 6c7d34f | 1 | O Admin B cria falecido (**201**) e serviço (**201**) usando cliente e falecido do Admin A. Esperado: 400/403 sem gravar nada. | Reprovado | `evidencias/CT13/` | |
 | CT14 | 18/11/2026 | Vinícius | 6c7d34f | 1 | Todas as operações publicam o evento correspondente (1/1). | Aprovado | `evidencias/CT14/` | |
 | CT15 | 18/11/2026 | Vinícius | 6c7d34f | 1 | O socket do Admin B recebeu **2** eventos `usuario:logado` gerados pelo Admin A e pelo Operador A1. Esperado: 0. O teste para no primeiro evento, então os demais (`cliente:cadastrado` etc.) não foram verificados. | Reprovado | `evidencias/CT15/` | |
-| CT16 | – | Vinícius | – | 1 | Caso manual: precisa de duas janelas e gravação de tela. Ainda não executado. | Pendente | `evidencias/CT16/` | |
+| CT16 | 01/12/2026 | Vinícius | 352d1cf | 1 | Mesma conta (Admin A e Operador A1): todas as ações aparecem na hora, como esperado. Contas diferentes: todas as ações do Admin A (cadastro, edição, status) **aparecem na tela do Admin B** em Clientes, Falecidos e Contratos. Os dados somem só com F5. A API isola os dados corretamente. Esperado: nada muda na tela do Admin B. | Reprovado | `evidencias/CT16/` | |
 | CT24 | 18/11/2026 | Vinícius | 6c7d34f | 1 | (a) e (b) passaram. (c) O Admin C, sem clientes, e (d) o Admin D, sem falecidos, criam o serviço com **201**, usando cliente e falecido do Admin A, sem receber aviso. Esperado: 422 com aviso. | Reprovado | `evidencias/CT24/` | |
 | CT25 | 18/11/2026 | Vinícius | 6c7d34f | 1 | Limites -0,01, 0,01, 99.999.999,99 e 100.000.000 corretos. **Valor 0** retorna 400 "Tipo, valor, falecido e cliente são obrigatórios.". Esperado: 201. | Reprovado | `evidencias/CT25/` | |
 | CT26 | 18/11/2026 | Vinícius | 6c7d34f | 1 | As transições de status publicam os eventos corretos (1/1). | Aprovado | `evidencias/CT26/` | |
@@ -34,7 +34,9 @@ Modelo da seção 6 do guia de execução: uma linha por caso e por execução.
 
 | Aprovados | Reprovados | Bloqueados | Pendentes | Total |
 |---|---|---|---|---|
-| 10 | 7 | 0 | 1 (CT16) | 18 |
+| 10 | 8 | 0 | 0 | 18 |
+
+O CT16 foi executado em 01/12/2026, depois dos demais casos do ciclo, no commit `352d1cf`. O backend, o frontend e o banco desse commit são idênticos aos do `6c7d34f`.
 
 ### Observações para a análise
 
@@ -42,4 +44,5 @@ Modelo da seção 6 do guia de execução: uma linha por caso e por execução.
 - CT10: a causa provável é a chamada a `PublicKeyCredential(...)` em [usuarioController.js:90](../../backend/controllers/usuarioController.js#L90), que roda depois do `DELETE`. A rota também não confere se o usuário removido é operador do admin logado.
 - CT13 e CT24 (c, d) parecem ter a mesma causa: o cadastro não confere se `cliente_id` e `falecido_id` pertencem ao admin logado.
 - CT25: o valor 0 é tratado como "campo ausente" pela checagem `!valor` em [Servico.js:5](../../backend/models/Servico.js#L5).
+- CT16 tem a mesma causa do CT15 (`io.emit` para todos os sockets). Aqui o vazamento aparece na interface: as telas inserem na lista o dado recebido no evento, sem consultar a API.
 - A suíte unitária (`getAdminId`, `Servico.atualizarStatus`, 7/7) passou, mas não corresponde a nenhum CT.

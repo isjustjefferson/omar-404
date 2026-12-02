@@ -17,7 +17,7 @@
 | CT13 | Automatizada | jest-api | Suíte com falha |
 | CT14 | Automatizada | jest-events | Suíte com falha |
 | CT15 | Automatizada | jest-events | Suíte com falha |
-| CT16 | Manual | manual | Execução manual pendente |
+| CT16 | Manual | manual | Executado manualmente em 01/12/2026 (ver `../CT16/resultado.md`) |
 | CT24 | Automatizada | jest-api | Suíte com falha |
 | CT25 | Automatizada | jest-api | Suíte com falha |
 | CT26 | Automatizada | jest-events | Suíte com falha |

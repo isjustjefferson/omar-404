@@ -2,7 +2,7 @@
 
 **De:** Vinícius (Executor) · **Para:** Elton (Gestor de Defeitos) · **Data:** 18/11/2026
 
-São 7 casos reprovados, uma ficha por caso, no modelo da seção 7 do guia. Todos foram executados no mesmo ambiente:
+São 8 casos reprovados, uma ficha por caso, no modelo da seção 7 do guia. A Ficha 8 (CT16) foi adicionada em 01/12/2026. As fichas 1 a 7 foram executadas no mesmo ambiente:
 
 - **Commit testado:** `6c7d34f` (backend, frontend e banco idênticos ao `fbdc93f`).
 - **Ambiente:** banco `omar404_test` (PostgreSQL 16) e Redis 7 em Docker, API em `localhost:3000`.
@@ -154,3 +154,31 @@ São 7 casos reprovados, uma ficha por caso, no modelo da seção 7 do guia. Tod
   - `week5/logs/jest-events.log`
 - **Ambiente:** `6c7d34f`, 18/11/2026.
 - **Observação do executor:** em [Servico.js:42-54](../../backend/models/Servico.js#L42-L54), o `UPDATE` sempre grava `status = $8`, mesmo quando o campo não é enviado. O script para nessa asserção, então a segunda parte do caso (PUT com `status: concluido` publica `sepultamento:confirmado`) não foi verificada.
+
+---
+
+## Ficha 8 – CT16: eventos de outro administrador exibidos na interface
+
+- **Caso de teste:** CT16, cenário B. O cenário A, com a mesma conta, foi aprovado.
+- **Passos executados:** duas janelas do Brave lado a lado, com gravação de tela:
+  1. Janela 1 (normal): Admin A. Janela 2 (privada): Admin B.
+  2. Na janela 1, o Admin A cadastrou dois clientes ("CT16 B" e "CT16 B2"), um falecido e um contrato e mudou o status do contrato para "Cancelado".
+  3. Antes de cada ação, a janela 2 estava na tela correspondente (Clientes, Início, Falecidos ou Contratos), sem recarregar.
+  4. No final, a janela 2 foi recarregada (F5) em Clientes, Falecidos e Contratos.
+- **Resultado esperado:** nada muda na janela 2. Nenhum dado do Admin A aparece para o Admin B.
+- **Resultado obtido:**
+  - Cada cliente, falecido e contrato cadastrado pelo Admin A **apareceu na hora nas listas do Admin B**.
+  - A mudança de status do contrato também apareceu na lista do Admin B.
+  - Na tela Início, o número de clientes do Admin B aumentou.
+  - Depois do F5, os registros do Admin A sumiram das três telas do Admin B.
+  - Ao recarregar, o Admin A manteve todos os registros que cadastrou.
+  - Consulta à API após a execução: Admin A com 5 clientes e Admin B com 2. A API isola os dados; o vazamento acontece só no evento em tempo real.
+- **Evidência:**
+  - [CT16/resultado.md](CT16/resultado.md), com a tabela passo a passo
+  - Vídeo da execução: [testes_de_software.mp4](https://drive.google.com/file/d/1sh-kwx8X0i56AhHHKFzwBSfjl00sRtJD/view?usp=drivesdk)
+- **Ambiente:** `352d1cf` (backend, frontend e banco idênticos ao `6c7d34f`), 01/12/2026, Brave, Redis 8.0.5 no WSL.
+- **Observação do executor:**
+  - Mesma causa da Ficha 4 (CT15): [subscriber.js:32](../../backend/events/subscriber.js#L32) envia todos os eventos com `io.emit(...)` para todos os sockets.
+  - O efeito aparece na interface porque Clientes, Falecidos e Contratos inserem na lista o dado recebido no evento, sem consultar a API de novo (por exemplo, [Clientes.jsx:16-22](../../frontend/src/pages/Clientes.jsx#L16-L22)). Um administrador vê nome, CPF e outros dados de clientes de outro administrador.
+  - Sugestão do executor: severidade **Alta**, vinculada ao defeito do CT15.
+  - Pelo código, a tela Início consulta a API de novo a cada evento, então o aumento observado no número de clientes não era esperado. Vale conferir esse trecho no vídeo.
